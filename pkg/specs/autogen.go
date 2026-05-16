@@ -390,6 +390,53 @@ func (a *AutogenAtom) Merge(atom *AutogenAtom) *AutogenAtom {
 		}
 	}
 
+	if atom.Rss != nil {
+		if ans.Rss == nil {
+			ans.Rss = atom.Rss
+		} else {
+			if atom.Rss.Url != "" {
+				ans.Rss.Url = atom.Rss.Url
+			}
+			if atom.Rss.Matcher != "" {
+				ans.Rss.Matcher = atom.Rss.Matcher
+			}
+			if atom.Rss.SortBy != "" {
+				ans.Rss.SortBy = atom.Rss.SortBy
+			}
+			if len(atom.Rss.Exclude) > 0 {
+				for _, e := range atom.Rss.Exclude {
+					present := false
+					for idx := range ans.Rss.Exclude {
+						if ans.Rss.Exclude[idx] == e {
+							present = true
+							break
+						}
+					}
+					if !present {
+						ans.Rss.Exclude = append(ans.Rss.Exclude, e)
+					}
+				}
+			}
+			if len(atom.Rss.Mirrors) > 0 {
+				for _, m := range atom.Rss.Mirrors {
+					present := false
+					for idx := range ans.Rss.Mirrors {
+						if ans.Rss.Mirrors[idx] == m {
+							present = true
+							break
+						}
+					}
+					if !present {
+						ans.Rss.Mirrors = append(ans.Rss.Mirrors, m)
+					}
+				}
+			}
+			if atom.Rss.IgnoreTags != nil {
+				ans.Rss.IgnoreTags = atom.Rss.IgnoreTags
+			}
+		}
+	}
+
 	if len(ans.Vars) > 0 && len(atom.Vars) > 0 {
 		for k, v := range atom.Vars {
 			ans.Vars[k] = v
@@ -625,6 +672,29 @@ func (a *AutogenAtom) Clone() *AutogenAtom {
 			}
 		}
 
+	}
+
+	if a.Rss != nil {
+		ans.Rss = &AutogenRssProps{
+			Url:        a.Rss.Url,
+			Matcher:    a.Rss.Matcher,
+			SortBy:     a.Rss.SortBy,
+			IgnoreTags: a.Rss.IgnoreTags,
+			Exclude:    []string{},
+			Mirrors:    []string{},
+		}
+
+		if len(a.Rss.Exclude) > 0 {
+			for _, e := range a.Rss.Exclude {
+				ans.Rss.Exclude = append(ans.Rss.Exclude, e)
+			}
+		}
+
+		if len(a.Rss.Mirrors) > 0 {
+			for _, m := range a.Rss.Mirrors {
+				ans.Rss.Mirrors = append(ans.Rss.Mirrors, m)
+			}
+		}
 	}
 
 	if len(a.Extensions) > 0 {
