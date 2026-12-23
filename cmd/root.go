@@ -94,8 +94,9 @@ func Execute() {
 			var err error
 			var v *viper.Viper = config.Viper
 
-			v.SetConfigType("yml")
 			if v.Get("config") == "" {
+				// Leave config type unset: Viper would also match an extensionless
+				// path (for example the mark-devkit binary) when a type is set.
 				config.Viper.AddConfigPath(".")
 			} else {
 				v.SetConfigFile(v.Get("config").(string))
